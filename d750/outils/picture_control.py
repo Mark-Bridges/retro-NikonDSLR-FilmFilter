@@ -104,11 +104,17 @@ def _reglage_np2(cle, v, bornes):
     return bytes([0x80 + q, 4])
 
 
-def ecrire_np2(nom, base, reglages, lut=None):
+def ecrire_np2(nom, base, reglages, lut=None, courbe=None):
     """Fichier .NP2 (Picture Control Utility 2 : clarté, base Uniforme). `base` = identifiant (BASES), `reglages` = dict de
     accentuation, clarte, contraste, luminosite, saturation, teinte (points, 'auto' si BORNES_PTP le permet, None = sans objet),
     et pour Monochrome filtre (0 à 4), virage (0 à 9), force_virage ; `lut` = 257 valeurs de 0 à 32767 (alors contraste et
-    luminosité sont écrits « courbe », comme le NCP). Défauts : 0 partout, saturation et teinte sans objet en Monochrome."""
+    luminosité sont écrits « courbe », comme le NCP) ; `courbe` = les 578 octets bruts d'une courbe (bloc USB du D750 ou
+    enregistrement de type 2 d'un NCP), recopiés tels quels à la place de `lut`. Défauts : 0 partout, saturation et teinte
+    sans objet en Monochrome."""
+    if courbe is not None:
+        if lut is not None: raise ValueError('lut ou courbe, pas les deux')
+        if len(courbe) != 578 or courbe[:2] != ENTETE_COURBE[:2]: raise ValueError('courbe : 578 octets, entête « I0 » attendu')
+        lut = list(struct.unpack('>257H', courbe[64:]))
     n = nom.encode('ascii')
     if len(n) > 19 or any(not 0x20 <= c < 0x7F for c in n): raise ValueError('nom : 19 caractères ASCII imprimables au plus')
     if base not in BASES: raise ValueError(f'base inconnue : {base:#x}')
@@ -139,9 +145,11 @@ def ecrire_np2(nom, base, reglages, lut=None):
         out += _carte_np2(t, carte(k))
     out += _carte_np2(0xC00, c_filtre) + _carte_np2(0xD00, c_virage) + _carte_np2(0xE00, c_force)
     if lut is not None:
-        pts = points_courbe(lut)
-        tete = ENTETE_COURBE + bytes([len(pts)]) + b''.join(bytes(p) for p in pts)
-        out += _carte_np2(0x2, tete.ljust(64, b'\0') + struct.pack('>257H', *lut))
+        if courbe is None:
+            pts = points_courbe(lut)
+            tete = ENTETE_COURBE + bytes([len(pts)]) + b''.join(bytes(p) for p in pts)
+            courbe = tete.ljust(64, b'\0') + struct.pack('>257H', *lut)
+        out += _carte_np2(0x2, bytes(courbe))
     return out + struct.pack('>I', 0)
 
 

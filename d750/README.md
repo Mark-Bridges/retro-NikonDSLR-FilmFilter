@@ -27,7 +27,11 @@ Tri-X et Portra gardent leur balance dans les modes utilisateur U1 et U2 ; pour 
 - D750 en firmware C 1.15 (c'est celui qui a été lu ; la 1.10 a la même logique, [`recherche/d750-picture-control-usb.md`](recherche/d750-picture-control-usb.md) §7).
 - Boîtier allumé, câble USB, mode P, S, A ou M, **pas en prise de vue ni en U1 / U2** (sinon refus `0x2019` ou `0x200F`), Photos et Transfert d'images fermés.
 
-## Charger les neuf recettes
+## Le plus simple : par la carte mémoire, sans ordinateur
+
+Les neuf recettes existent aussi en fichiers `PICCON01.NP2` à `PICCON09.NP2`, tirés des blocs relus dans le boîtier, à la même précision que par USB (quarts de cran, clarté, courbe à l'octet près) : les copier dans `NIKON/CUSTOMPC/` de la carte du logement 1, puis Gérer le Picture Control › Charger/enregistrer › Copier vers l'appareil. Fichiers, balance des blancs de chaque rendu et état des essais : [`recettes/carte/README.md`](recettes/carte/README.md).
+
+## Charger les neuf recettes par USB
 
 Depuis la racine du dépôt (zsh ou bash) :
 
@@ -93,6 +97,7 @@ Prérequis : NX Studio (`brew install --cask nx-studio` sur Mac) et les dépenda
 | `d750_seance.py` + `d750_seance.swift` | séances d'essais pilotées (plan, prise de vue, rapatriement, rangement) | C-9, remis comme avant |
 | `d750_lot_v2.sh` | lot de contrôle n° 2 | C-7 (Tri-X v2) et C-9 |
 | `d750_historique.py` | historique de C-1 à C-9 et comparaison à une lecture | non |
+| `d750_carte.py` | les neuf Picture Control en `.NP2` pour la carte mémoire, depuis les blocs relus dans le boîtier, relus et comparés ; `--self-test` | non |
 | `d750_blocs.py`, `d750_modele.py`, `d750_analyse.py`, `d750_cibles.py`, `d750_figures.py`, `d750_comparer.py`, `d750_leviers.py`, `d750_standard.py` | analyse des séances, modèle du boîtier, cibles, recettes | non |
 | `mesures_reelles.py` | écarts réels : JPEG du boîtier contre la cible | non |
 | `kodachrome.py`, `d750_spektrafilm.py`, `films_nb.py`, `fiches_vectorielles.py`, `fuji_lut.py`, `dcp.py`, `matrices_spectrales.py` | cibles : fiches Kodak et Ilford, spektrafilm, LUT Fujifilm, profils DNG | non |

@@ -29,7 +29,7 @@ The repository is meant to be **handed to an AI** (Claude Code, Codex, Cursor...
 
 - **D40, V5 ready to flash** (modified Nikon firmware, provided for convenience, no warranty; Nikon's rights reserved): [`d40-v5.zip`](https://github.com/ThomasHMD/retro-ingenierie-boitiers/releases/download/d40-v5/d40-v5.zip) (modified A 1.12 and B 1.11, checksums in `SHA256SUMS.txt`). Or rebuild it yourself from the official firmware: [`d40/README.md`](d40/README.md).
 - **D200, firmware ready to flash** (same warning): [`d200-v2.zip`](https://github.com/ThomasHMD/retro-ingenierie-boitiers/releases/download/d200-v2/d200-v2.zip) (modified B 2.01, checksum in `SHA256SUMS.txt`). Or rebuild it from the official firmware: [`d200/README.md`](d200/README.md).
-- **D750, the nine Picture Controls**: in the repository, [`d750/recettes/d750-v1/`](d750/recettes/d750-v1/README.md), four of them re-fitted in November 2026 in [`d750/recettes/d750-v3/`](d750/recettes/d750-v3/README.md); to load over USB: [`d750/README.md`](d750/README.md).
+- **D750, the nine Picture Controls**: in the repository, [`d750/recettes/d750-v1/`](d750/recettes/d750-v1/README.md), four of them re-fitted in November 2026 in [`d750/recettes/d750-v3/`](d750/recettes/d750-v3/README.md); to load over USB: [`d750/README.md`](d750/README.md); to load from a memory card, without a computer (same precision): [`d750/recettes/carte/`](d750/recettes/carte/README.md).
 - **645D, the four recipes**: [`645d/recettes/`](645d/recettes/recettes-645d.json), to load over USB: [`645d/README.md`](645d/README.md).
 
 ## What it does

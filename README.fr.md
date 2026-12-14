@@ -29,7 +29,7 @@ Le dépôt est fait pour être **donné à une IA** (Claude Code, Codex, Cursor�
 
 - **D40, V5 prête à flasher** (firmware Nikon modifié, fourni pour commodité, sans garantie ; droits de Nikon réservés) : [`d40-v5.zip`](https://github.com/ThomasHMD/retro-ingenierie-boitiers/releases/download/d40-v5/d40-v5.zip) (A 1.12 et B 1.11 modifiés, empreintes dans `SHA256SUMS.txt`). Ou la refaire soi-même depuis le firmware officiel : [`d40/README.md`](d40/README.md).
 - **D200, firmware prêt à flasher** (même avertissement) : [`d200-v2.zip`](https://github.com/ThomasHMD/retro-ingenierie-boitiers/releases/download/d200-v2/d200-v2.zip) (B 2.01 modifié, empreinte dans `SHA256SUMS.txt`). Ou la refaire depuis le firmware officiel : [`d200/README.md`](d200/README.md).
-- **D750, les neuf Picture Control** : dans le dépôt, [`d750/recettes/d750-v1/`](d750/recettes/d750-v1/README.md), dont quatre réajustés en novembre 2026 dans [`d750/recettes/d750-v3/`](d750/recettes/d750-v3/README.md) ; à charger par USB : [`d750/README.md`](d750/README.md).
+- **D750, les neuf Picture Control** : dans le dépôt, [`d750/recettes/d750-v1/`](d750/recettes/d750-v1/README.md), dont quatre réajustés en novembre 2026 dans [`d750/recettes/d750-v3/`](d750/recettes/d750-v3/README.md) ; à charger par USB : [`d750/README.md`](d750/README.md) ; à charger par la carte mémoire, sans ordinateur (même précision) : [`d750/recettes/carte/`](d750/recettes/carte/README.md).
 - **645D, les quatre recettes** : [`645d/recettes/`](645d/recettes/recettes-645d.json), à charger par USB : [`645d/README.md`](645d/README.md).
 
 ## Ce que ça fait
