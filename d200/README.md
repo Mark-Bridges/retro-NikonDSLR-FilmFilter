@@ -49,6 +49,22 @@ V2 changes only data (the four look slots and the Tri-X curve) and the CRC, no c
 
 The looks in pictures (simulations, which fall back on the camera's JPEG to within the measurement floor): [`../README.md`](../README.md#the-nikon-d200-in-simulation).
 
+### Menu language
+
+The renamed entries (Chrome, Positive, FP4, HP5, Tri-X) and their help lines are written into the **French** text table only (`d200/patchs/d200-noms-entree.json`), so they show up by name only on a camera set to French. The film looks themselves live in the image-processing data and apply whatever the menu language. On an English camera, use the stock English names:
+
+| Menu entry (English) | French entry | Look |
+|---|---|---|
+| Normal | Normale | Original Nikon (unchanged) |
+| Softer | Moins nette | Chrome |
+| Vivid | Saturée | Positive |
+| More vivid | Plus saturée | FP4 |
+| Portrait | Portrait | HP5 |
+| Custom | Personnalisée | Original Nikon (unchanged) |
+| Black-and-white | Noir et blanc | Tri-X |
+
+[`d200/patchs/d200-noms-entree-en.json`](patchs/d200-noms-entree-en.json) is an optional draft that would rename the **English** table too. It is a source file only: not yet built, replayed in the emulator or flashed (the build tool rejects any name that does not fit). The official firmware is never modified: patches are applied to a copy to build a separate file.
+
 ## What we learned
 
 - **The 16-sector colour stage is decoded.** A wheel of 48 hues photographed over USB, then three flashed probes (each changes only data, reviewed before the flash: `patchs/d200-sonde-secteurs*.json`): 16 nodes every 22.5° of hue in the (Cb, Cr) plane, each carrying a 2×2 matrix, with linear interpolation between two neighbouring nodes. The gap between the simulator and the camera's JPEG, measured in (Cb, Cr), goes from 5.5-7.1 to 1.1-1.4, which is the measurement floor (1.3 on a neutral control); on Nikon's own settings, which were not used to build the model, it drops by 19 to 38%. Code: [`outils/d200_etage.py`](outils/d200_etage.py); detail: [`recherche/d200-preglages.md`](recherche/d200-preglages.md) §7.
