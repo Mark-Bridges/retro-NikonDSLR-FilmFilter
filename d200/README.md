@@ -1,69 +1,69 @@
-# Nikon D200 : firmware modifié, cinq rendus en JPEG direct
+# Nikon D200: modified firmware, five looks as straight-out-of-camera JPEG
 
-Même démarche que pour le D40 : le firmware B 2.01 est cartographié, émulé, puis modifié **par données seulement** (tables de rendu, courbes, textes du menu), à partir du fichier officiel de Nikon. **V2 flashée et validée par l'auteur sur son boîtier (octobre 2026).**
+Same approach as for the D40: the B 2.01 firmware is mapped, emulated, then modified **by data only** (rendering tables, curves, menu texts), starting from Nikon's official file. **V2 flashed and validated by the author on their camera (October 2026).**
 
-## Télécharger ou refaire
+## Download or rebuild
 
-- **Prête à flasher** (firmware Nikon modifié, fourni pour commodité, sans garantie ; droits de Nikon réservés) : [`d200-v2.zip`](https://github.com/ThomasHMD/retro-ingenierie-boitiers/releases/download/d200-v2/d200-v2.zip), avec son `LISEZMOI.txt`.
-- **La refaire** depuis le firmware officiel : télécharger chez Nikon la mise à jour 2.01 du D200 (`F-D200-V201W.exe`), l'ouvrir avec `unar`, ranger `B2000201.bin` dans `~/Library/Caches/retro-ingenierie-boitiers/firmware/d200-201/` (ou le dossier de la variable `D200_FIRMWARE`), puis, depuis la racine du dépôt :
+- **Ready to flash** (modified Nikon firmware, supplied for convenience, without warranty; Nikon's rights reserved): [`d200-v2.zip`](https://github.com/ThomasHMD/retro-ingenierie-boitiers/releases/download/d200-v2/d200-v2.zip), with its `LISEZMOI.txt`.
+- **Rebuild it** from the official firmware: download Nikon's 2.01 update for the D200 (`F-D200-V201W.exe`), open it with `unar`, put `B2000201.bin` in `~/Library/Caches/retro-ingenierie-boitiers/firmware/d200-201/` (or in the folder given by the `D200_FIRMWARE` variable), then, from the root of the repository:
 
 ```bash
 python3 d40/patch.py d200/patchs/d200-v2.json --sortie <dossier>
 ```
 
-`patch.py` vérifie le sha256 du firmware officiel et chaque octet d'origine (par son empreinte), refuse tout patch hors des plages que la mise à jour réécrit ou dans le flasheur, recalcule le CRC et écrit `B2000201.BIN`, de sha256 `428473ff8f915932327add759fd68dcec6c4c5ae2e0ce7b0c6530403e4aedbce`.
+`patch.py` checks the sha256 of the official firmware and every original byte (by its fingerprint), refuses any patch outside the ranges that the update rewrites or inside the flasher, recalculates the CRC and writes `B2000201.BIN`, with sha256 `428473ff8f915932327add759fd68dcec6c4c5ae2e0ce7b0c6530403e4aedbce`.
 
-## Flasher
+## Flashing
 
-1. Configuration › Version du firmware : lire **A 2.01 et B 2.01**. Toute autre version : ne pas flasher.
-2. Batterie EN-EL3e pleine, ou adaptateur secteur : une coupure pendant l'écriture est le seul vrai risque de brique.
-3. Préparer d'abord une **carte de retour** : une carte formatée dans le D200, avec seulement le `B2000201.bin` officiel de Nikon (sha256 `b7cee24dd2034645337cca500109d2ce987bee4ba8bfb521c3285c623f3407d1`) à la racine.
-4. Carte de flash formatée dans le D200, `B2000201.BIN` modifié seul à la racine ; contrôler son sha256.
-5. Configuration › Version du firmware › mise à jour › Oui ; ne rien toucher jusqu'au message de fin ; éteindre, rallumer.
-6. Contrôle : Optimiser l'image affiche Normale, Chrome, Positive, FP4, HP5, Personnalisée, Tri-X.
+1. Setup › Firmware version: read **A 2.01 and B 2.01**. Any other version: do not flash.
+2. EN-EL3e battery fully charged, or mains adapter: a power cut during the write is the only real risk of bricking.
+3. First prepare a **return card**: a card formatted in the D200, with only Nikon's official `B2000201.bin` (sha256 `b7cee24dd2034645337cca500109d2ce987bee4ba8bfb521c3285c623f3407d1`) at the root.
+4. Flash card formatted in the D200, with only the modified `B2000201.BIN` at the root; check its sha256.
+5. Setup › Firmware version › update › Yes; touch nothing until the end message; switch off, switch back on.
+6. Check: Optimise Image shows Normal, Chrome, Positive, FP4, HP5, Custom, Tri-X.
 
-Retour à Nikon : même procédure avec la carte de retour. Les rendus ne s'exécutent qu'à la prise de vue et les textes ne servent qu'aux menus : le menu Configuration reste joignable pour reflasher. Flasher un firmware modifié se fait à ses risques (voir le README principal, « Cadre légal »).
+Return to Nikon: same procedure with the return card. The looks only run at shooting time and the texts are only used by the menus: the Setup menu stays reachable for reflashing. Flashing modified firmware is done at your own risk (see the main README, "Legal framework").
 
-## Ce que fait la V2
+## What V2 does
 
-| Entrée de Nikon | Devient | Cible |
+| Nikon entry | Becomes | Target |
 |---|---|---|
-| Normal, Personnalisé | inchangées | |
-| Moins net | **Chrome** | Classic Chrome mesuré (paires RAW + JPEG) |
-| Saturé | **Positive** | Positive Film mesuré (Ricoh GR III) |
-| Très saturé | **FP4** | fiche Ilford |
-| Portrait | **HP5** | fiche Ilford |
-| Noir et blanc | **Tri-X** | d'après un preset acheté que j'aimais beaucoup, contrôlé sur la fiche Kodak |
+| Normal, Custom | unchanged | |
+| Softer | **Chrome** | Classic Chrome as measured (RAW + JPEG pairs) |
+| Vivid | **Positive** | Positive Film as measured (Ricoh GR III) |
+| More vivid | **FP4** | Ilford data sheet |
+| Portrait | **HP5** | Ilford data sheet |
+| Black and white | **Tri-X** | based on a purchased preset that I liked a lot, checked against the Kodak data sheet |
 
-La V2 ne change que des données (les quatre emplacements des rendus et la courbe Tri-X) et le CRC, aucun code ; tous les contrôles de l'émulateur passent ; une relecture indépendante l'a validée avant le flash : [`recherche/d200-v2-relecture.md`](recherche/d200-v2-relecture.md).
+V2 changes only data (the four look slots and the Tri-X curve) and the CRC, no code; all the emulator checks pass; an independent review validated it before the flash: [`recherche/d200-v2-relecture.md`](recherche/d200-v2-relecture.md).
 
-- **V1** : flashée et vérifiée vue par vue, mais les rendus se ressemblaient trop : Chrome et Positive à ΔE2000 médian 1,0 à 1,3 l'un de l'autre, les trois noir et blanc à 5 à 10 niveaux sur 255 les uns des autres.
-- **Couleur, V2** : pour Chrome et Positive, la matrice et l'étage à 16 secteurs sont ajustés ensemble sur les paires RAW + JPEG des boîtiers d'origine. Les écarts les plus forts baissent (Chrome, 90e centile : 1,9 → 1,6 sur des images tenues à part). Puis un typage voulu : saturation × 0,8 pour Chrome, × 1,2 pour Positive, ce qui double l'écart entre les deux (de 2,4 à 5,4 et de 1,4 à 3,2 selon la vue).
-- **Noir et blanc, V2** : chaque film a son propre papier de tirage, le gris de la scène gardé à 118.
+- **V1**: flashed and checked shot by shot, but the looks were too similar: Chrome and Positive at a median ΔE2000 of 1.0 to 1.3 from each other, the three black and white looks 5 to 10 levels out of 255 from one another.
+- **Colour, V2**: for Chrome and Positive, the matrix and the 16-sector stage are fitted together on the RAW + JPEG pairs from the original cameras. The largest errors go down (Chrome, 90th percentile: 1.9 → 1.6 on held-out images). Then a deliberate styling: saturation × 0.8 for Chrome, × 1.2 for Positive, which doubles the gap between the two (from 2.4 to 5.4 and from 1.4 to 3.2 depending on the shot).
+- **Black and white, V2**: each film has its own printing paper, with the scene's grey kept at 118.
 
-  | Film | Tirage | Niveaux de −2 à +2 IL |
+  | Film | Print | Levels from −2 to +2 EV |
   |---|---|---|
-  | Tri-X | papier dur, noirs profonds, blancs francs | 17 / 47 / 118 / 200 / 241 |
-  | HP5 | papier doux, noirs mats | 55 / 78 / 118 / 162 / 203 |
-  | FP4 | contraste moyen, hautes lumières longues | 34 / 64 / 118 / 180 / 224 |
+  | Tri-X | hard paper, deep blacks, crisp whites | 17 / 47 / 118 / 200 / 241 |
+  | HP5 | soft paper, matt blacks | 55 / 78 / 118 / 162 / 203 |
+  | FP4 | medium contrast, long highlights | 34 / 64 / 118 / 180 / 224 |
 
-Les rendus en images (simulations, qui retombent sur le JPEG du boîtier au plancher de la mesure près) : [`../README.md`](../README.md#le-nikon-d200-en-simulation).
+The looks in pictures (simulations, which fall back on the camera's JPEG to within the measurement floor): [`../README.md`](../README.md#the-nikon-d200-in-simulation).
 
-## Ce qu'on a appris
+## What we learned
 
-- **L'étage couleur à 16 secteurs est décodé.** Une roue de 48 teintes photographiée par USB, puis trois sondes flashées (chacune ne change que des données, relue avant le flash : `patchs/d200-sonde-secteurs*.json`) : 16 nœuds tous les 22,5° de teinte dans le plan (Cb, Cr), chacun portant une matrice 2×2, avec interpolation linéaire entre deux nœuds voisins. L'écart entre le simulateur et le JPEG du boîtier, mesuré en (Cb, Cr), passe de 5,5-7,1 à 1,1-1,4, soit le plancher de la mesure (1,3 sur un témoin neutre) ; sur les réglages de Nikon, qui n'ont pas servi à construire le modèle, il baisse de 19 à 38 %. Code : [`outils/d200_etage.py`](outils/d200_etage.py) ; détail : [`recherche/d200-preglages.md`](recherche/d200-preglages.md) §7.
-- Le firmware, ses tables d'image, ses textes et les zones à ne jamais toucher : [`recherche/d200-firmware-image.md`](recherche/d200-firmware-image.md) ; quelle table pour quel rendu : [`recherche/d200-choix-des-tables.md`](recherche/d200-choix-des-tables.md) ; ce que l'USB permet : [`recherche/d200-ptp-usb.md`](recherche/d200-ptp-usb.md).
+- **The 16-sector colour stage is decoded.** A wheel of 48 hues photographed over USB, then three flashed probes (each changes only data, reviewed before the flash: `patchs/d200-sonde-secteurs*.json`): 16 nodes every 22.5° of hue in the (Cb, Cr) plane, each carrying a 2×2 matrix, with linear interpolation between two neighbouring nodes. The gap between the simulator and the camera's JPEG, measured in (Cb, Cr), goes from 5.5-7.1 to 1.1-1.4, which is the measurement floor (1.3 on a neutral control); on Nikon's own settings, which were not used to build the model, it drops by 19 to 38%. Code: [`outils/d200_etage.py`](outils/d200_etage.py); detail: [`recherche/d200-preglages.md`](recherche/d200-preglages.md) §7.
+- The firmware, its image tables, its texts and the areas never to touch: [`recherche/d200-firmware-image.md`](recherche/d200-firmware-image.md); which table for which look: [`recherche/d200-choix-des-tables.md`](recherche/d200-choix-des-tables.md); what USB allows: [`recherche/d200-ptp-usb.md`](recherche/d200-ptp-usb.md).
 
-## Dossiers
+## Folders
 
-| Dossier | Contenu |
+| Folder | Contents |
 |---|---|
-| [`outils/`](outils/) | simulateur du JPEG d'après les tables du firmware, étage à 16 secteurs, rendus couleur et noir et blanc, préréglages (patch combiné), textes du menu, pilotage USB (sondes, séances) |
-| [`patchs/`](patchs/) | `d200-v2.json` (la V2 complète), ses morceaux, la V1 et les sondes de mesure ; octets de Nikon donnés par leur empreinte |
-| [`recettes/`](recettes/) | `etage-v2.json` (matrices et 16 secteurs ajustés), `matrices.json` |
-| [`emulateur/`](emulateur/README.md) | exécute les fonctions du moteur d'image du firmware dans le cœur FR de l'émulateur du D40, pour vérifier un patch avant le flash |
-| [`desassemblage/`](desassemblage/) | symboles et scripts Ghidra pour refaire l'analyse depuis le firmware officiel |
-| [`recherche/`](recherche/) | les rapports |
-| [`sondes/usb/`](sondes/usb/) | lectures USB brutes du boîtier (réglages, banques, courbes), numéro de série effacé |
+| [`outils/`](outils/) | JPEG simulator based on the firmware tables, 16-sector stage, colour and black and white looks, presets (combined patch), menu texts, USB control (probes, sessions) |
+| [`patchs/`](patchs/) | `d200-v2.json` (the complete V2), its pieces, V1 and the measurement probes; Nikon's bytes given by their fingerprint |
+| [`recettes/`](recettes/) | `etage-v2.json` (fitted matrices and 16 sectors), `matrices.json` |
+| [`emulateur/`](emulateur/README.md) | runs the firmware's image-engine functions in the FR core of the D40 emulator, to check a patch before flashing |
+| [`desassemblage/`](desassemblage/) | symbols and Ghidra scripts to redo the analysis from the official firmware |
+| [`recherche/`](recherche/) | the reports |
+| [`sondes/usb/`](sondes/usb/) | raw USB reads from the camera (settings, banks, curves), serial number erased |
 
-Les outils du D200 réutilisent ceux du D40 (`d40/outils/`, `d40/patch.py`, l'émulateur) et ses rendus mesurés (`d40/recettes/mesures/`).
+The D200 tools reuse those of the D40 (`d40/outils/`, `d40/patch.py`, the emulator) and its measured looks (`d40/recettes/mesures/`).

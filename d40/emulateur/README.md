@@ -1,15 +1,15 @@
-# Émulateur du processeur B du D40
+# Emulator of the D40's B processor
 
-Fait en octobre 2026. Il exécute le vrai code de `firmware/BD400111.bin` (ou d'un firmware patché) : démarrage, noyau REALOS, 24 tâches, écran d'infos, menus, touches. On voit à l'écran ce que le boîtier dessinerait, et un crochet de code peut être essayé avant de flasher.
+Made in October 2026. It runs the real code of `firmware/BD400111.bin` (or of a patched firmware): boot, REALOS kernel, 24 tasks, info screen, menus, keys. You see on screen what the camera would draw, and a code hook can be tried out before flashing.
 
-## Paliers atteints
+## Milestones reached
 
-| Palier | État | Preuve |
+| Milestone | State | Proof |
 |---|---|---|
-| 1. Démarrage jusqu'au noyau et aux tâches | **atteint** | 16 tâches lancées (`sta_tsk`) entre 1,16 et 1,8 M instructions, dont l'interface (16) ; plus de 1 500 appels au noyau en 60 M instructions, sans exception |
-| 2. L'interface se dessine, capture PNG | **atteint** | écran d'infos de prise de vue dessiné par la tâche 16 vers 63 M instructions ; menus capturés (`scenarios/menu.txt`) |
-| 3. Touches simulées, navigation | **atteint** | MENU, haut, bas, gauche, droite, OK : on entre dans « Optimize image », on choisit « Softer », OK : l'octet `0x83CE957F` passe à `0x10` et le menu revient avec « SO » ; puis retour à « Normal » |
-| 4. Un crochet de code s'exécute sans planter | **atteint dans l'émulateur** | `tests/crochet-menu.json` (`ldi:32 #0x3E7000, r12 ; jmp @r12` dans `ecran014_entree`) tourne 3 fois, le menu continue ; `tests/crochet-delai-interdit.json` (le cas Nikon Hacker, `ldi:32` dans un créneau de délai) est refusé |
+| 1. Boot up to the kernel and the tasks | **reached** | 16 tasks started (`sta_tsk`) between 1.16 and 1.8 M instructions, including the interface (16); more than 1,500 kernel calls in 60 M instructions, without exception |
+| 2. The interface draws itself, PNG capture | **reached** | shooting info screen drawn by task 16 around 63 M instructions; menus captured (`scenarios/menu.txt`) |
+| 3. Simulated keys, navigation | **reached** | MENU, up, down, left, right, OK: we enter "Optimize image", choose "Softer", OK: byte `0x83CE957F` becomes `0x10` and the menu comes back with "SO"; then back to "Normal" |
+| 4. A code hook runs without crashing | **reached in the emulator** | `tests/crochet-menu.json` (`ldi:32 #0x3E7000, r12 ; jmp @r12` in `ecran014_entree`) runs 3 times, the menu carries on; `tests/crochet-delai-interdit.json` (the Nikon Hacker case, `ldi:32` in a delay slot) is refused |
 
 ```
 $ python3 emulateur/d40emu.py verifier
@@ -20,11 +20,11 @@ OK    menus et touches, firmware d'origine (code 0, attendu 0)
 OK    crochet valide (tests/crochet-menu.json) (code 0, attendu 0)
 OK    crochet fautif, ldi:32 dans un créneau de délai (doit être refusé) (code 2, attendu 2)
 ```
-Code de sortie 0 si les quatre résultats sont ceux attendus. 21 s pour les quatre sur le Mac Studio (37 à 45 millions d'instructions FR par seconde).
+Exit code 0 if the four results are the expected ones. 21 s for the four on the Mac Studio (37 to 45 million FR instructions per second).
 
-## Lancer
+## Running
 
-Prérequis : un JDK 17 ou plus (celui de Homebrew est trouvé tout seul), `git`, Python 3. L'émulateur écrit lui-même ses PNG.
+Prerequisites: JDK 17 or later (Homebrew's is found automatically), `git`, Python 3. The emulator writes its PNGs itself.
 
 ```
 python3 emulateur/d40emu.py --cloner verifier            # 1re fois : clone nikon-firmware-tools et compile
@@ -34,59 +34,59 @@ python3 emulateur/d40emu.py patch patchs/pipboy-palette.json menu-fr   # patch.p
 python3 emulateur/d40emu.py desassembler 0x143B46 20
 ```
 
-- `--style classique|graphique|fond|tous` (octobre 2026) : réglage CONFIG › Style écran infos simulé, écrit en `0x83CED0FF` à 1 M instructions (`0x01`, `0x51`, `0xA1` ; bit 0 laissé à sa valeur de départ). Défaut `classique`, le réglage du boîtier de Thomas. `tous` joue le scénario en Classique puis en Graphique, captures dans `<sortie>/<style>/`, code de sortie le pire des deux. `verifier` joue dans le premier style demandé.
-- Tout ce qui est compilé, cloné ou capturé va dans `--travail` (défaut `~/Library/Caches/d40-emulateur`, hors du dépôt) ; `--sortie` choisit le dossier des PNG. `--verbeux` affiche chaque échange avec le faux A et chaque commande du moteur 2D.
-- La compilation ne prend dans nikon-firmware-tools que les classes nécessaires (`javac -sourcepath`), Ant n'est pas utile. Elle est refaite quand un `.java` de `java/` change.
-- `patch` passe par `patch.py` (octets d'origine vérifiés, CRC recalculé) ; le firmware produit reste dans le cache, rien n'est écrit dans `build/`.
-- La JVM est lancée et attendue par le script : aucun processus ne reste derrière.
+- `--style classique|graphique|fond|tous` (October 2026): simulated CONFIG › Info screen style setting, written to `0x83CED0FF` at 1 M instructions (`0x01`, `0x51`, `0xA1`; bit 0 left at its starting value). Default `classique`, the setting of Thomas's camera. `tous` plays the scenario in Classic then in Graphic, captures in `<output>/<style>/`, exit code the worse of the two. `verifier` plays in the first style requested.
+- Everything that is compiled, cloned or captured goes into `--travail` (default `~/Library/Caches/d40-emulateur`, outside the repository); `--sortie` chooses the PNG folder. `--verbeux` prints every exchange with the fake A and every command of the 2D engine.
+- The build takes only the necessary classes from nikon-firmware-tools (`javac -sourcepath`); Ant is not needed. It is redone when a `.java` in `java/` changes.
+- `patch` goes through `patch.py` (original bytes checked, CRC recalculated); the firmware produced stays in the cache, nothing is written to `build/`.
+- The JVM is launched and awaited by the script: no process is left behind.
 
-### Scénarios (`scenarios/*.txt`)
+### Scenarios (`scenarios/*.txt`)
 
-Une commande par ligne, `#` commente. Durées en instructions (`K`, `M`).
+One command per line, `#` comments. Durations in instructions (`K`, `M`).
 
-| Commande | Effet |
+| Command | Effect |
 |---|---|
-| `run 70M` | exécuter |
-| `press <touche> [appui] [attente]` | appuyer (4M par défaut), relâcher, attendre (4M) |
-| `down` / `up <touche>` | enfoncer / relâcher |
-| `png <fichier>` | capture du tampon d'interface (YCbCr 4:2:0 640×480, pointeur `0x83CE0230`) |
-| `a <cmd> [octets]` | le faux A envoie une commande, avec ses données |
-| `peek`, `poke8`, `expect8`, `expect32min` | lire, écrire, vérifier la RAM (un `expect` raté donne le code 1) |
-| `watch <adr>…` | journaliser chaque passage du PC (avec RP et R4) |
-| `watchw <adr> <long hex> [max]` | journaliser les écritures dans une plage de mémoire (`java/Surveillance.java`) |
-| `sys on` | tracer les appels au noyau |
-| `poke32`, `expect16`, `remplir <adr> <n> <octet>` | écrire un mot, vérifier un demi-mot, remplir une zone |
-| `expectegal <a> <b> <n>` | vérifier que n octets en a et en b sont identiques (registres de la puce contre une table de la ROM) |
-| `copier <src> <dst> <n>` | recopier n octets (décimal, ou 0x…) : garder ce que la puce a reçu dans un cas de référence, pour un `expectegal` plus loin (octobre 2026) |
-| `appel <adr> [r4 r5 r6 r7]` | exécuter une fonction du firmware jusqu'à son retour, comme un CALL : interruptions masquées, pile à part (`0x83FF0000`), registres, PS et PC rendus ; garde si la pile n'est pas rendue (V1, octobre 2026) |
-| `jusqua8 <adr> <octet> <touche> <max>` | appuyer sur la touche (4M, puis 16M d'attente) tant que l'octet n'a pas la valeur, au plus `max` fois ; échec (code 1) si elle n'est pas atteinte. Sert à aller sur un onglet ou en haut d'une liste quel que soit le point de départ (octobre 2026) |
-| `ybrut <fichier>` | plan Y brut du tampon d'interface (640 × 480 octets) ; avec une palette de sonde (entrée i en gris de luminance connue), dit quelle entrée de `0xD87C3` peint chaque point (octobre 2026) |
-| `onglet <n>` | aller à l'onglet n (`0x83CE3FE8` : 0 VISU, 1 PRISE DE VUE, 2 PERSO, 3 CONFIG) depuis la ligne des onglets, avec ▶ si le firmware a la navigation du bandeau (entrée `0x131F8A` détournée), ▼ sinon : un même scénario sert aux deux navigations. Pour entrer dans la liste, `press ok` (les deux) (octobre 2026) |
-| `retour <adr> <valeur>` | la fonction en `adr` rend aussitôt `valeur` dans R4, à chaque appel (ex. `retour 0xAB5CC 1` : `maj_chercherFichiers` « trouve » un fichier de mise à jour sans carte) |
-| `expecta <cmd> <i> <octet>` | octet i de la dernière trame de la commande reçue du B par le faux A, sur le fil (octobre 2026) |
-| `raza`, `expectcomptea <cmd> <min> <max>` | remettre à zéro, puis vérifier le nombre d'envois d'une commande par le B (tentatives perdues dans une collision non comptées) |
-| `etata <cmd> <octets…>` | bloc que le faux A a déjà reçu (gardé d'avant l'extinction) : il le renvoie en écho (0x06 pour 0x05) tant que le B n'a rien envoyé d'autre |
-| `entree <adr> <ou> [<et>]` | broches d'entrée d'un port : valeur lue = (mémoire & et) \| ou. `entree 0x50000105 0x02` fait prendre au démarrage la branche de `FUN_0004044c` où le B relit ses réglages perso en flash (`0x83CED254` → `0x83CE974D`) et les envoie au A (commandes 1, 7 et 5) ; sans elle, l'émulateur prend l'autre branche et le B n'envoie rien au A au démarrage. Celle du boîtier est probablement la première (hypothèse) |
+| `run 70M` | run |
+| `press <key> [press] [wait]` | press (4M by default), release, wait (4M) |
+| `down` / `up <key>` | hold down / release |
+| `png <file>` | capture of the interface buffer (YCbCr 4:2:0 640×480, pointer `0x83CE0230`) |
+| `a <cmd> [bytes]` | the fake A sends a command, with its data |
+| `peek`, `poke8`, `expect8`, `expect32min` | read, write, check the RAM (a failed `expect` gives code 1) |
+| `watch <adr>…` | log every pass of the PC (with RP and R4) |
+| `watchw <adr> <long hex> [max]` | log the writes in a memory range (`java/Surveillance.java`) |
+| `sys on` | trace the kernel calls |
+| `poke32`, `expect16`, `remplir <adr> <n> <octet>` | write a word, check a half-word, fill an area |
+| `expectegal <a> <b> <n>` | check that n bytes at a and at b are identical (chip registers against a ROM table) |
+| `copier <src> <dst> <n>` | copy n bytes (decimal, or 0x…): keep what the chip received in a reference case, for an `expectegal` later on (October 2026) |
+| `appel <adr> [r4 r5 r6 r7]` | run a firmware function until it returns, like a CALL: interrupts masked, separate stack (`0x83FF0000`), registers, PS and PC returned; guard if the stack is not returned (V1, October 2026) |
+| `jusqua8 <adr> <octet> <touche> <max>` | press the key (4M, then 16M of waiting) until the byte has the value, at most `max` times; failure (code 1) if it is not reached. Used to go to a tab or to the top of a list whatever the starting point (October 2026) |
+| `ybrut <fichier>` | raw Y plane of the interface buffer (640 × 480 bytes); with a probe palette (entry i in grey of known luminance), says which entry of `0xD87C3` paints each point (October 2026) |
+| `onglet <n>` | go to tab n (`0x83CE3FE8`: 0 PLAYBACK, 1 SHOOTING, 2 CUSTOM, 3 CONFIG) from the row of tabs, with ▶ if the firmware has the banner navigation (entry `0x131F8A` diverted), ▼ otherwise: the same scenario serves both navigations. To enter the list, `press ok` (both) (October 2026) |
+| `retour <adr> <valeur>` | the function at `adr` immediately returns `valeur` in R4, on every call (e.g. `retour 0xAB5CC 1`: `maj_chercherFichiers` "finds" an update file without a card) |
+| `expecta <cmd> <i> <octet>` | byte i of the last frame of the command received from B by the fake A, on the wire (October 2026) |
+| `raza`, `expectcomptea <cmd> <min> <max>` | reset to zero, then check the number of sends of a command by B (attempts lost in a collision not counted) |
+| `etata <cmd> <octets…>` | block that the fake A has already received (kept from before the power-off): it echoes it back (0x06 for 0x05) as long as B has sent nothing else |
+| `entree <adr> <ou> [<et>]` | input pins of a port: value read = (memory & and) \| or. `entree 0x50000105 0x02` makes the boot take the branch of `FUN_0004044c` where B re-reads its custom settings from flash (`0x83CED254` → `0x83CE974D`) and sends them to A (commands 1, 7 and 5); without it, the emulator takes the other branch and B sends nothing to A at boot. The camera's own is probably the first (hypothesis) |
 
-Touches (`java/Touches.java`) : `menu`, `ok`, `play`, `up`, `down`, `left`, `right` sont vérifiées à l'écran ; `b08` = aide « ? » maintenue (vérifié, `scenarios/preglages-fr.txt`) ; `info`, `b01`, `a0_01` (quitte le menu vers l'écran d'infos, déclencheur à mi-course ?), `a0_02`, `a0_04`, `a1_01`, `a1_02`, `a1_10`, `a2_80` restent à nommer. Il faut tenir une touche au moins deux scrutations de la tâche 15 (une toutes les 1,3 M instructions) : d'où les 4M.
+Keys (`java/Touches.java`): `menu`, `ok`, `play`, `up`, `down`, `left`, `right` are checked on screen; `b08` = "?" help held down (verified, `scenarios/preglages-fr.txt`); `info`, `b01`, `a0_01` (leaves the menu for the info screen, half-press trigger?), `a0_02`, `a0_04`, `a1_01`, `a1_02`, `a1_10`, `a2_80` remain to be named. A key must be held for at least two scans of task 15 (one every 1.3 M instructions): hence the 4M.
 
-Scénario des préréglages V1 : `preglages-v1.txt` (README, « V1 : code des préréglages ») : chaque préréglage choisi au menu, puis la chaîne de prise de vue jouée par `appel` (`0x4793A`, `0x31A0F8`, `0x4B41C`) et les registres de la puce comparés aux tables par `expectegal` ; netteté, saturation et tons de chaque rendu (variables, registres `0x40010054`–`57`, table `0x4001EC00`) comparés à un Personnalisé réglé à la main, gardé par `copier` ; teinte ±9° : page `0x40010000` identique hors YCbCr ; Programme et Si trop sombre relus. Deux fiches de balances différentes (A puis B calculées, puce chargée pour A puis pour B) : chacune garde sa balance. À jouer avec `--firmware <build V1>/BD400111.BIN` (151 contrôles, code 0). Scénario `reinitialiser.txt` : PERSO › Réinitialiser › Oui remet Programme et Si trop sombre à 0 (on pose le menu PERSO depuis la colonne des onglets, juste après le démarrage, pour ne pas dépendre de leur ordre).
+V1 presets scenario: `preglages-v1.txt` (README, "V1: preset code"): each preset chosen in the menu, then the shooting chain played by `appel` (`0x4793A`, `0x31A0F8`, `0x4B41C`) and the chip registers compared to the tables by `expectegal`; sharpness, saturation and tones of each rendering (variables, registers `0x40010054`–`57`, table `0x4001EC00`) compared to a Custom set by hand, kept by `copier`; hue ±9°: page `0x40010000` identical apart from YCbCr; Program and If too dark read back. Two different white balance sheets (A then B computed, chip loaded for A then for B): each keeps its own balance. To be played with `--firmware <build V1>/BD400111.BIN` (151 checks, code 0). Scenario `reinitialiser.txt`: CUSTOM › Reset › Yes sets Program and If too dark back to 0 (the CUSTOM menu is set up from the column of tabs, right after boot, so as not to depend on their order).
 
-Scénarios du menu Pip-Boy : `pipboy.txt` (tous les écrans et les aides, 6 valeurs rangées vérifiées par `expect8` : Programme, marche, ISO mini, ISO maxi, vitesse mini, Si trop sombre) et `pipboy-batterie.txt` (niveaux de batterie envoyés par `a 2d`, octet 19). À jouer avec `patch patchs/menu-pipboy.json`.
+Pip-Boy menu scenarios: `pipboy.txt` (all the screens and helps, 6 stored values checked by `expect8`: Program, on/off, minimum ISO, maximum ISO, minimum shutter speed, If too dark) and `pipboy-batterie.txt` (battery levels sent by `a 2d`, byte 19). To be played with `patch patchs/menu-pipboy.json`.
 
-Scénario `ecran-infos.txt` (octobre 2026, étape 8) : chiffres de l'écran d'infos (valeur verte, fantôme sombre), mode Régler (touche `info`) et liste de choix sur fond noir, case choisie verte. Les deux firmwares.
+Scenario `ecran-infos.txt` (October 2026, step 8): digits of the info screen (green value, dark ghost), Set mode (`info` key) and choice list on a black background, chosen cell green. Both firmwares.
 
-Scénario `navigation.txt` (octobre 2026, étape 7) : dans CONFIG, ▲ remonte le défilement avant de quitter la liste (ligne visible `+0xC` et défilement `+0xE` du menu), seule la vraie première ligne renvoie au bandeau ; dans le sous-écran Programme, ▲ en haut boucle en bas comme chez Nikon. Firmware avec bandeau seulement.
+Scenario `navigation.txt` (October 2026, step 7): in CONFIG, ▲ scrolls back up before leaving the list (visible row `+0xC` and scroll `+0xE` of the menu), only the true first row returns to the banner; in the Program sub-screen, ▲ at the top wraps to the bottom as on Nikon. Firmware with the banner only.
 
-Scénario de la voie de secours : `secours.txt` (octobre 2026) : depuis chacun des 4 onglets mémorisés, CONFIG › Version du firmware (écran 105) puis « Mise à jour ? » (écran 106, curseur sur Non), sans répondre, et retour. Menus passés en Complet d'abord (le démarrage est en Simple, sans Version du firmware), `retour 0xAB5CC 1` (pas de carte), batterie mise à `0xC0` en `0x83CE950C`. À chaque étape : pointeur de menu `0x83CEE49C`, mode `0x83CED23A` = 5, et 3 ou 4 points de l'écran (colonne de Nikon présente, titre, barre). Captures `secours-<onglet>-105.png` et `-106.png`. Doit rendre 0 sur tout firmware, avec ou sans bandeau ; un bandeau sans sas le fait échouer. Le scénario `pipboy.txt` contrôle aussi le bandeau de l'étape 5 (6 `expect8` dans le tampon d'écran, plus 3 sur son pointeur, qui vaut `0x83BD6510` dans l'émulateur).
+Recovery route scenario: `secours.txt` (October 2026): from each of the 4 remembered tabs, CONFIG › Firmware version (screen 105) then "Update?" (screen 106, cursor on No), without answering, and back. Menus switched to Full first (boot is in Simple, without Firmware version), `retour 0xAB5CC 1` (no card), battery set to `0xC0` at `0x83CE950C`. At each step: menu pointer `0x83CEE49C`, mode `0x83CED23A` = 5, and 3 or 4 points of the screen (Nikon column present, title, bar). Captures `secours-<tab>-105.png` and `-106.png`. Must return 0 on any firmware, with or without banner; a banner without an airlock makes it fail. Scenario `pipboy.txt` also checks the step 5 banner (6 `expect8` in the screen buffer, plus 3 on its pointer, which is `0x83BD6510` in the emulator).
 
-Scénarios du Programme envoyé au A (octobre 2026, étape 9 ; `--firmware build/V5/2-ensuite-processeur-B/BD400111.BIN`) : `programme-a.txt` (22 contrôles : la commande 5 part au choix d'un Programme, la copie envoyée porte bit 7 et 8 + Programme, l'octet ISO auto du B n'est pas touché, l'écho 0x06 est remis, Standard renvoie l'octet de l'utilisateur, Réinitialiser aussi) et `programme-a-demarrage.txt` (démarrage réel par `entree`, le faux A ayant gardé un bloc avec Programme : l'octet ISO auto de l'utilisateur, relu en flash, sort intact et le A reçoit le Programme ; puis la molette par `a 14` : en A, M et en scène le A reçoit l'octet de l'utilisateur, en P le Programme ; **doit échouer** sur le B de Nikon, et sur un B qui enverrait le Programme dans tous les modes). Côté A : `a-programmes.txt` et `a-programmes-112.txt` (120 cas chacun, écrits par `outils/programmes_a.py scenario`), joués par `a-verifier`.
+Scenarios for the Program sent to A (October 2026, step 9; `--firmware build/V5/2-ensuite-processeur-B/BD400111.BIN`): `programme-a.txt` (22 checks: command 5 goes out when a Program is chosen, the copy sent carries bits 7 and 8 + Program, B's auto ISO byte is not touched, the 0x06 echo is restored, Standard returns the user's byte, Reset too) and `programme-a-demarrage.txt` (real boot through `entree`, the fake A having kept a block with Program: the user's auto ISO byte, re-read from flash, comes out intact and A receives the Program; then the dial through `a 14`: in A, M and scene A receives the user's byte, in P the Program; **must fail** on Nikon's B, and on a B that would send the Program in all modes). A side: `a-programmes.txt` and `a-programmes-112.txt` (120 cases each, written by `outils/programmes_a.py scenario`), played by `a-verifier`.
 
-Langue : `poke8 0x83CED0FC 0x18` avant 1,8 M instructions met l'interface en français (`menu-fr.txt`). Codes vus à l'écran : 0 allemand, 1 anglais (défaut), 2 espagnol, 3 français, 4 italien.
+Language: `poke8 0x83CED0FC 0x18` before 1.8 M instructions puts the interface in French (`menu-fr.txt`). Codes seen on screen: 0 German, 1 English (default), 2 Spanish, 3 French, 4 Italian.
 
-## Processeur A (étude d’octobre 2026)
+## Processor A (study of October 2026)
 
-Rapport : [`recherche/etude-a/emulation.md`](../recherche/etude-a/emulation.md). Classes `AEmu.java` (mémoire du A, chargé à `0xC0000`, gardes), `AIo.java` (périphériques : attente d'horloge, recherche de bit `0x3F4`, base de temps 1 ms, A/N, EEPROM série simulée au niveau des fonctions, DMA par blocs), `ABoot.java` (lanceur et scénarios du A), `FakeB.java` (faux B pour la liaison).
+Report: [`recherche/etude-a/emulation.md`](../recherche/etude-a/emulation.md). Classes `AEmu.java` (A's memory, loaded at `0xC0000`, guards), `AIo.java` (peripherals: clock wait, bit search `0x3F4`, 1 ms time base, A/D, serial EEPROM simulated at function level, block DMA), `ABoot.java` (launcher and A scenarios), `FakeB.java` (fake B for the link).
 
 ```
 python3 emulateur/d40emu.py a-verifier              # 12 essais du A, code 0 si tous ont le résultat attendu
@@ -95,84 +95,84 @@ python3 emulateur/d40emu.py a-demarrer 40M          # le A seul depuis son reset
 python3 emulateur/d40emu.py a-desassembler 0xC60E2 30
 ```
 
-Ce qui marche : la chaîne d'exposition appelée directement (`appel`), conforme à la ligne d'usine (14 contrôles) ; un patch de ligne fabriqué par `patch.py` puis joué tel quel ; la liaison côté A avec le faux B (commande 0x05 reçue, 0x14 envoyée) ; le démarrage jusqu'au noyau et 5 tâches. Ce qui manque : la fin du démarrage (temporisateur PPG, mécanique, faux objectif), d'où la tâche 4 (commandes du B, appel d'`expo_programme`) qui ne tourne qu'une fois, et le branchement du vrai A sur le vrai B. `tests/a-sujet-rapide.json` est un essai, **pas un patch à flasher** : il place du code en `0xF3910`, dans la zone du flasheur du A (`0xF3000`–`0xF3AFF`), à ne jamais toucher (voir `recherche/etude-a/mise-a-jour-et-recuperation.md`).
+What works: the exposure chain called directly (`appel`), conforming to the factory line (14 checks); a line patch built by `patch.py` then played as is; the link on A's side with the fake B (command 0x05 received, 0x14 sent); boot up to the kernel and 5 tasks. What is missing: the end of boot (PPG timer, mechanics, fake lens), hence task 4 (commands from B, call of `expo_programme`) which only runs once, and connecting the real A to the real B. `tests/a-sujet-rapide.json` is a trial, **not a patch to flash**: it places code at `0xF3910`, in A's flasher zone (`0xF3000`–`0xF3AFF`), which must never be touched (see `recherche/etude-a/mise-a-jour-et-recuperation.md`).
 
-**Faux A paramétrable** (variables d'environnement, défaut inchangé) : `D40_FAUXA=muet|silencieux`, `D40_FAUXA_SANS=03,14,19`, `D40_FAUXA_SEUL=14,19`, `D40_FAUXA_MAJ=1` (le faux A joue le côté A de la mise à jour du A : 0x0D, blocs de 128 octets par 0x0F, compte rendu 0x0E ; `D40_FAUXA_FICHIER`, `D40_FAUXA_STATUT`, `D40_FAUXA_BLOCS`). Scénarios `fauxa-*.txt` : `fauxa-maj-a` (mise à jour du A jouée, blocs identiques au fichier, code 0), `fauxa-muet-105` (avec `D40_FAUXA=muet`, **doit échouer** : sans A, le B n'atteint pas les menus), `fauxa-batterie-106`, `fauxa-ligne-haute`. Commande de scénario `charger <fichier> <adr>`.
+**Configurable fake A** (environment variables, default unchanged): `D40_FAUXA=muet|silencieux`, `D40_FAUXA_SANS=03,14,19`, `D40_FAUXA_SEUL=14,19`, `D40_FAUXA_MAJ=1` (the fake A plays A's side of the A update: 0x0D, 128-byte blocks via 0x0F, report 0x0E; `D40_FAUXA_FICHIER`, `D40_FAUXA_STATUT`, `D40_FAUXA_BLOCS`). Scenarios `fauxa-*.txt`: `fauxa-maj-a` (A update played, blocks identical to the file, code 0), `fauxa-muet-105` (with `D40_FAUXA=muet`, **must fail**: without A, B does not reach the menus), `fauxa-batterie-106`, `fauxa-ligne-haute`. Scenario command `charger <fichier> <adr>`.
 
-## Comment c'est fait
+## How it is made
 
-Choix : le cœur FR Java de nikon-firmware-tools (jeu d'instructions complet avec créneaux de délai, interruptions, testé par ses auteurs) plutôt qu'un émulateur Python, trop lent pour un démarrage de plusieurs dizaines de millions d'instructions. De ce dépôt on ne reprend que `FrEmulator`, `FrCPUState`, `DebuggableMemory`, `FrInterruptController` et le désassembleur ; la plate-forme D5100 (`EmulationFramework`, périphériques, interface Swing) n'est pas utilisée. Le reste est écrit pour le D40, dans `java/` (paquet `com.nikonhacker.emu` pour accéder au contexte de l'émulateur) :
+Choice: the Java FR core of nikon-firmware-tools (complete instruction set with delay slots, interrupts, tested by its authors) rather than a Python emulator, too slow for a boot of several tens of millions of instructions. From that repository we only take `FrEmulator`, `FrCPUState`, `DebuggableMemory`, `FrInterruptController` and the disassembler; the D5100 platform (`EmulationFramework`, peripherals, Swing interface) is not used. The rest is written for the D40, in `java/` (package `com.nikonhacker.emu` to access the emulator's context):
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
-| `D40Emu.java` | mémoire (firmware à `0x40000`, RAM allouée à la demande), reset `0xC0F90` (le code règle lui-même TBR = `0xEFC00` et la pile), boucle d'exécution, traçage des appels au noyau (`INT #0x40`), **gardes**, désassembleur |
-| `D40Io.java` | périphériques (ci-dessous) |
-| `FakeA.java` | faux processeur A |
-| `Touches.java`, `Ecran.java` | touches ; conversion du tampon en PNG (BT.601) |
-| `Boot.java` | lanceur et langage des scénarios |
+| `D40Emu.java` | memory (firmware at `0x40000`, RAM allocated on demand), reset `0xC0F90` (the code itself sets TBR = `0xEFC00` and the stack), run loop, tracing of kernel calls (`INT #0x40`), **guards**, disassembler |
+| `D40Io.java` | peripherals (below) |
+| `FakeA.java` | fake processor A |
+| `Touches.java`, `Ecran.java` | keys; conversion of the buffer to PNG (BT.601) |
+| `Boot.java` | launcher and scenario language |
 
-### Périphériques : ce qui est émulé, simulé, bouché
+### Peripherals: what is emulated, simulated, stubbed
 
-| Bloc | Traitement | Confiance |
+| Block | Handling | Confidence |
 |---|---|---|
-| RAM `0x68000000`, `0x81000000`, `0x83xxxxxx` | mémoire simple, mise à zéro | — |
-| Minuteries à recharge `0x48`/`0x50`/`0x58` (TMRLR, TMR, TMCSR) | émulées (diviseur, recharge, UF, interruptions 0x18-0x1A). La minuterie 0 est le tic du noyau, la 1 la scrutation des touches, la 2 la garde de la liaison A | vérifié par le fonctionnement |
-| DICR `0x44` (interruption retardée 0x3F du noyau) | émulé | vérifié |
-| ICR `0x440`-`0x47F` | lus en mémoire par le contrôleur d'interruptions | vérifié |
-| Liaison série 0 (`0x60` SSR0, `0x61` données, `0x62` SCR0, `0x63` SMR0), poignée de main `0x50000106` bit 4, interruption 0x1B | émulée octet par octet : chaque poignée de main produit, 400 instructions plus tard, l'octet du faux A | vérifié (protocole lu dans `0xAA8CC`-`0xAAD8C`) |
-| Interruptions externes `0x38` EIRR, `0x39` ENIR, `0x3A` ELVR (vecteurs 0x1E-0x25) | canal 0 = synchro de trame, levée toutes les 1 M instructions ; canal 1 = ligne de requête du A | probable (rôle du canal 0 déduit de la tâche 18) |
-| Port `0x50000102` bit 3 | parité de trame, basculée à chaque synchro | probable |
-| Port `0x5000010C` | touches du B, actives à 0 | vérifié |
-| Moteur 2D `0x40060000` (commande `0x80`, pas `0x8C`/`0x8E`, taille `0x90`/`0x92`, source `0x94`, destination `0x98`, état `0x32`, interruption 0x24) | remplissage `0x47xx` émulé ; copie (bit `0x2000`) émulée par hypothèse ; autres commandes (`0x46xx`, `0x6Fxx`) : fin immédiate sans effet | remplissage vérifié par l'image |
-| Redimensionnement `0x40020000` (démarrage bit 3 de `0x40020000`, état `0x40021FFE`, interruption 0x28) | **bouché** : fin immédiate, rien n'est calculé. Il ne sert qu'à recopier l'interface vers l'écran LCD ; la capture lit directement le tampon d'interface | vérifié pour le mécanisme |
-| Codec JPEG `0x40030000` | **bouché** : `0x400` répond prêt (`0xC000`) ; aucune décompression | — |
-| Tout le reste (`0x40010000`, `0x40040000`, `0x40070000`, `0x400E0000`, `0x5C00xxxx`, `0x64000000`) | comme de la RAM | — |
+| RAM `0x68000000`, `0x81000000`, `0x83xxxxxx` | plain memory, zeroed | — |
+| Reload timers `0x48`/`0x50`/`0x58` (TMRLR, TMR, TMCSR) | emulated (divider, reload, UF, interrupts 0x18-0x1A). Timer 0 is the kernel tick, 1 the key scan, 2 the link guard for A | verified by operation |
+| DICR `0x44` (kernel's delayed interrupt 0x3F) | emulated | verified |
+| ICR `0x440`-`0x47F` | read from memory by the interrupt controller | verified |
+| Serial link 0 (`0x60` SSR0, `0x61` data, `0x62` SCR0, `0x63` SMR0), handshake `0x50000106` bit 4, interrupt 0x1B | emulated byte by byte: each handshake produces, 400 instructions later, the fake A's byte | verified (protocol read in `0xAA8CC`-`0xAAD8C`) |
+| External interrupts `0x38` EIRR, `0x39` ENIR, `0x3A` ELVR (vectors 0x1E-0x25) | channel 0 = frame sync, raised every 1 M instructions; channel 1 = A's request line | probable (role of channel 0 deduced from task 18) |
+| Port `0x50000102` bit 3 | frame parity, toggled at each sync | probable |
+| Port `0x5000010C` | B's keys, active at 0 | verified |
+| 2D engine `0x40060000` (command `0x80`, step `0x8C`/`0x8E`, size `0x90`/`0x92`, source `0x94`, destination `0x98`, state `0x32`, interrupt 0x24) | `0x47xx` fill emulated; copy (bit `0x2000`) emulated by hypothesis; other commands (`0x46xx`, `0x6Fxx`): immediate completion with no effect | fill verified by the image |
+| Resizer `0x40020000` (start bit 3 of `0x40020000`, state `0x40021FFE`, interrupt 0x28) | **stubbed**: immediate completion, nothing is computed. It is only used to copy the interface to the LCD; the capture reads the interface buffer directly | verified for the mechanism |
+| JPEG codec `0x40030000` | **stubbed**: `0x400` answers ready (`0xC000`); no decompression | — |
+| Everything else (`0x40010000`, `0x40040000`, `0x40070000`, `0x400E0000`, `0x5C00xxxx`, `0x64000000`) | like RAM | — |
 
-### Le faux A
+### The fake A
 
-Le B parle au A par la tâche 14 (CARTE §10 bis). Le protocole, lu dans les gestionnaires de réception (`tblLiaisonA_etatsRx` `0xE4B3C`), est reproduit en lisant l'état de l'automate du B (`0x83CEE964`) quand l'octet arrive :
-- le B envoie son numéro de commande ; le A répond **en même temps** par sa propre requête (0 = rien) ;
-- commande du B (sens B→A) : longueur, données, complément de la somme ; le A répond n = 0 puis un octet de contrôle tel que la somme de tout ce qu'il a envoyé fasse `0xFF` ;
-- commande du A (A→B) : n (longueur de `tblCommandesA`), n octets, contrôle ;
-- le A signale une requête par un front montant sur sa ligne (canal 1 de `0x38`).
+B talks to A through task 14 (CARTE §10 bis). The protocol, read in the receive handlers (`tblLiaisonA_etatsRx` `0xE4B3C`), is reproduced by reading the state of B's automaton (`0x83CEE964`) when the byte arrives:
+- B sends its command number; A answers **at the same time** with its own request (0 = nothing);
+- command from B (B→A direction): length, data, complement of the sum; A answers n = 0 then a check byte such that the sum of everything it has sent makes `0xFF`;
+- command from A (A→B): n (length from `tblCommandesA`), n bytes, check;
+- A signals a request by a rising edge on its line (channel 1 of `0x38`).
 
-Ce que le faux A envoie (hypothèses rendues nécessaires par le code, sauf mention) :
-- au démarrage, les blocs d'état 0x11, 0x08, 0x03, 0x02, 0x04, 0x06, 0x0A, 0x0C, 0x0E, 0x15, 0x16, 0x1A, 0x1C, 0x23-0x29, 0x14, 0x19, tous à zéro sauf `0x83CE9831` bit 3 (la tâche 21 l'attend) ; **0x14 et 0x19 sont indispensables** : leurs fonctions de fin posent les bits 0x80000 et 0x100 du drapeau 3 que la tâche 15 (touches) attend ;
-- quand les deux envoient une commande au même octet (collision), celle du A passe et le B renvoie la sienne plus tard : vu au démarrage réel (B 0x01 contre les blocs d'état du A, B 0x05 contre 0x08). Le faux A ne compte pas la tentative perdue et n'y répond pas ; avant en octobre 2026, il répondait 0x06 à chaque 0x05 perdu, d'où une boucle sans fin (3 339 envois en 70 M instructions) ;
-- l'écho (0x06 pour 0x05, 0x08 pour 0x07, 0x0A pour 0x09) reprend la trame reçue sur le fil, comme le vrai A, et non la mémoire du B : l'écart compte dès que le B retouche la copie envoyée (étape 9) ;
-- 0x2D après 0x2C (l'interface l'attend avant de dessiner) ; 0x08 après 0x07, avec les réglages que le B vient d'envoyer (le menu attend le drapeau 9 bit 0x400000 posé par la fin de 0x08 : sans cet écho, l'interface reste figée après OK) ; 0x06 après 0x05 et 0x0A après 0x09 par symétrie, non vérifiés ;
-- les touches du A passent par la commande 0x11.
+What the fake A sends (hypotheses made necessary by the code, unless stated otherwise):
+- at boot, the state blocks 0x11, 0x08, 0x03, 0x02, 0x04, 0x06, 0x0A, 0x0C, 0x0E, 0x15, 0x16, 0x1A, 0x1C, 0x23-0x29, 0x14, 0x19, all zero except `0x83CE9831` bit 3 (task 21 expects it); **0x14 and 0x19 are indispensable**: their end functions set bits 0x80000 and 0x100 of flag 3 that task 15 (keys) waits for;
+- when both send a command at the same byte (collision), A's goes through and B sends its own again later: seen at real boot (B 0x01 against A's state blocks, B 0x05 against 0x08). The fake A does not count the lost attempt and does not answer it; before, in October 2026, it answered 0x06 to every lost 0x05, hence an endless loop (3,339 sends in 70 M instructions);
+- the echo (0x06 for 0x05, 0x08 for 0x07, 0x0A for 0x09) repeats the frame received on the wire, like the real A, and not B's memory: the difference matters as soon as B touches up the copy sent (step 9);
+- 0x2D after 0x2C (the interface expects it before drawing); 0x08 after 0x07, with the settings that B has just sent (the menu waits for flag 9 bit 0x400000 set by the end of 0x08: without this echo, the interface stays frozen after OK); 0x06 after 0x05 and 0x0A after 0x09 by symmetry, not verified;
+- A's keys go through command 0x11.
 
-Conséquence visible : des réglages à zéro, d'où les « 888 » de l'écran d'infos (vitesse, ouverture, vues restantes inconnues).
+Visible consequence: settings at zero, hence the "888" on the info screen (shutter speed, aperture, remaining frames unknown).
 
-### Gardes (le test qui compte pour le flash)
+### Guards (the test that matters for flashing)
 
-Avant chaque instruction, `D40Emu.verifier()` arrête l'émulation (code 2) si :
-- l'instruction n'est pas définie, ou vaut `0xFFFF` (flash vide : c'est un `BHI:D` sur lui-même, le boîtier tournerait en rond) ;
-- une instruction de saut, d'appel, de retour, d'interruption ou de plusieurs mots (`LDI:32`, `LDI:20`, …) est dans un créneau de délai ;
-- le PC sort de la ROM `0x40000`-`0x40FFFF` et de la RAM, ou entre dans `0x0F0000`-`0x11FFFF` ou `0x170000`-`0x1AFFFF` (jamais écrites par la mise à jour : leur contenu réel est inconnu).
+Before each instruction, `D40Emu.verifier()` stops the emulation (code 2) if:
+- the instruction is undefined, or is `0xFFFF` (empty flash: that is a `BHI:D` on itself, the camera would spin in circles);
+- a jump, call, return, interrupt or multi-word instruction (`LDI:32`, `LDI:20`, …) is in a delay slot;
+- the PC leaves the ROM `0x40000`-`0x40FFFF` and the RAM, or enters `0x0F0000`-`0x11FFFF` or `0x170000`-`0x1AFFFF` (never written by the update: their real content is unknown).
 
-Le firmware d'origine passe toutes les gardes sur les scénarios fournis.
+The original firmware passes all the guards on the scenarios provided.
 
-## Ce qu'un test réussi prouve, et ce qu'il ne prouve pas
+## What a successful test proves, and what it does not
 
-- Il prouve que le code ajouté s'enchaîne correctement (encodage, retour, registres rendus, créneaux de délai) et que l'interface continue de vivre après, **dans les chemins que le scénario parcourt**.
-- Il ne prouve rien pour le matériel : moteur d'image, JPEG, carte, flash, chronométrage réel (la fréquence du FR n'est pas mesurée : « 1 M instructions » n'est pas une durée connue). La prise de vue n'est pas émulée : un crochet dans son chemin (`0x4B41C`) n'est atteint qu'en appelant soi-même les fonctions par `appel` (scénario `preglages-v1`), et le moteur d'image n'étant que de la mémoire, on vérifie ce qui est écrit dans ses registres, pas l'image.
-- **Les couleurs ne valent que pour le style simulé** (octobre 2026) : les menus ont deux jeux de couleurs et l'écran d'infos deux dessins, choisis par CONFIG › Style écran infos (`0x83CED0FF`). L'émulateur démarre en Graphique (`0x51`) ; le premier boîtier flashé était en Classique, et tous les scénarios passaient alors que l'écran réel était bleu marine et vert sur vert. D'où l'option `--style` (défaut `classique`, le réglage du boîtier de Thomas) et `--style tous` : un `expect8` de couleur n'a de valeur que joué dans les styles que le boîtier peut avoir.
-- **Le démarrage émulé n'est pas celui du boîtier** (octobre 2026) : la broche `0x50000105` bit 1 est lue à 0, et `FUN_0004044c` prend alors la branche où le B ne relit pas ses réglages perso en flash et n'envoie ni 1, ni 7, ni 5 au A. Le boîtier prend très probablement l'autre (hypothèse : sinon le A ne recevrait jamais les réglages gardés par le B). `entree 0x50000105 0x02` la force ; tous les scénarios n'ont pas été rejoués ainsi, seulement `programme-a-demarrage`.
-- **Le A et le B ne tournent jamais ensemble** : côté B, un faux A ; côté A, le vrai A face à un faux B. Une erreur commune aux deux faux (ordre des commandes au démarrage, contenu des blocs d'état) passerait inaperçue.
-- L'adresse du compteur du crochet de test (`0x83D80000`) n'est jamais touchée dans l'émulateur, ce qui ne prouve pas qu'elle est libre dans le boîtier. Les deux patchs de `tests/` ne sont pas faits pour être flashés.
+- It proves that the added code chains correctly (encoding, return, registers returned, delay slots) and that the interface keeps living afterwards, **in the paths that the scenario walks**.
+- It proves nothing about the hardware: image engine, JPEG, card, flash, real timing (the FR's frequency is not measured: "1 M instructions" is not a known duration). Shooting is not emulated: a hook in its path (`0x4B41C`) is only reached by calling the functions yourself through `appel` (scenario `preglages-v1`), and since the image engine is only memory, we check what is written to its registers, not the image.
+- **The colours are only valid for the simulated style** (October 2026): the menus have two colour sets and the info screen two drawings, chosen by CONFIG › Info screen style (`0x83CED0FF`). The emulator starts in Graphic (`0x51`); the first camera flashed was in Classic, and all the scenarios passed while the real screen was navy blue and green on green. Hence the `--style` option (default `classique`, the setting of Thomas's camera) and `--style tous`: a colour `expect8` is only worth something if played in the styles the camera can have.
+- **The emulated boot is not the camera's** (October 2026): pin `0x50000105` bit 1 is read as 0, and `FUN_0004044c` then takes the branch where B does not re-read its custom settings from flash and sends neither 1, nor 7, nor 5 to A. The camera very probably takes the other one (hypothesis: otherwise A would never receive the settings kept by B). `entree 0x50000105 0x02` forces it; not all the scenarios have been replayed that way, only `programme-a-demarrage`.
+- **A and B never run together**: on B's side, a fake A; on A's side, the real A facing a fake B. An error common to both fakes (order of commands at boot, content of the state blocks) would go unnoticed.
+- The address of the test hook's counter (`0x83D80000`) is never touched in the emulator, which does not prove that it is free in the camera. The two patches in `tests/` are not made to be flashed.
 
-## Constats utiles au reste du projet
+## Findings useful to the rest of the project
 
-- `patchs/pipboy-palette.json` (palette `0x1B0000`) ne change que **les icônes** (onglets en vert) ; le fond, le texte et la surbrillance des menus n'en dépendent pas. Ils viennent sans doute de la palette de 3 octets `0xD87C3` (CARTE §9), à essayer.
-- Le firmware `build/BD400111.BIN` (titres Pip-Boy) démarre et affiche STAT, DATA, PIP-BOY 3000 en français (`scenario menu-fr --firmware build/BD400111.BIN`).
-- Symboles ajoutés à `desassemblage/symboles.tsv` en octobre 2026 : touches, liaison A (gestionnaires et tables d'états), moteur 2D, redimensionnement, `ui_demarrer`, `langue_appliquer`.
+- `patchs/pipboy-palette.json` (palette `0x1B0000`) only changes **the icons** (tabs in green); the background, text and highlight of the menus do not depend on it. They probably come from the 3-byte palette `0xD87C3` (CARTE §9), to be tried.
+- The firmware `build/BD400111.BIN` (Pip-Boy titles) boots and shows STAT, DATA, PIP-BOY 3000 in French (`scenario menu-fr --firmware build/BD400111.BIN`).
+- Symbols added to `desassemblage/symboles.tsv` in October 2026: keys, A link (handlers and state tables), 2D engine, resizer, `ui_demarrer`, `langue_appliquer`.
 
-## Limites et prochaines étapes
+## Limits and next steps
 
-1. **Fond de l'écran d'infos** : en Graphique (et Fond d'écran) seulement, c'est une image JPEG (`0xDFBB2`) décodée par le codec `0x40030000`, non émulé, puis posée dans le tampon d'interface par le moteur de redimensionnement `0x40020000`, non émulé non plus (il ne sert donc pas qu'au LCD) ; l'écran d'infos garde des restes de l'écran précédent. En Classique, l'écran d'infos est entièrement dessiné par le processeur et l'émulateur le rend fidèlement. Ce qu'il faudrait émuler, registre par registre : `recherche/ecran-reel-composition.md` §4. Depuis l'étape 6 du Pip-Boy, ce JPEG est un fond noir uni : l'émulateur montre donc ce que le boîtier devrait afficher, sauf si le décodeur du boîtier refuse le nouveau fichier.
-2. **Données du A plus réalistes** (commandes 0x08, 0x14, 0x1C, 0x24) pour un écran d'infos plausible et pour tester les menus qui dépendent du mode (molette en scène, etc.).
-3. **Visualisation** (touche `play`) : demande une carte mémoire (contrôleur `0x5C00xxxx` ou `0x6400xxxx`) et le JPEG.
-4. **Chronométrage** : mesurer la fréquence du FR (tic du noyau : `TMRLR0 = 0x80E8` à φ/2) pour convertir les instructions en temps.
-5. Un instantané de l'état après le démarrage (70 M instructions, 2 s) accélérerait les scénarios ; pas nécessaire pour l'instant.
+1. **Info screen background**: in Graphic (and Wallpaper) only, it is a JPEG image (`0xDFBB2`) decoded by the codec `0x40030000`, not emulated, then placed in the interface buffer by the resizing engine `0x40020000`, not emulated either (so it is not only for the LCD); the info screen keeps remnants of the previous screen. In Classic, the info screen is entirely drawn by the processor and the emulator renders it faithfully. What would need to be emulated, register by register: `recherche/ecran-reel-composition.md` §4. Since step 6 of the Pip-Boy, this JPEG is a plain black background: the emulator therefore shows what the camera should display, unless the camera's decoder rejects the new file.
+2. **More realistic A data** (commands 0x08, 0x14, 0x1C, 0x24) for a plausible info screen and to test the menus that depend on the mode (dial in scene mode, etc.).
+3. **Playback** (`play` key): requires a memory card (controller `0x5C00xxxx` or `0x6400xxxx`) and the JPEG.
+4. **Timing**: measure the FR's frequency (kernel tick: `TMRLR0 = 0x80E8` at φ/2) to convert instructions into time.
+5. A snapshot of the state after boot (70 M instructions, 2 s) would speed up the scenarios; not necessary for now.
